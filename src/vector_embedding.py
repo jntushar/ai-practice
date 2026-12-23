@@ -204,3 +204,36 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# --------------------------------------------------
+# Output
+# --------------------------------------------------
+
+"""
+(venv) ➜  ai-practice git:(master) python3 src/vector_embedding.py 
+INFO: Initializing FAQ knowledge base...
+INFO: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+INFO: Loaded 5 FAQs successfully
+
+Semantic FAQ Search
+Type 'exit' to quit.
+
+Enter your question: I paid but my money got deducted two times.
+INFO: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+
+Top matching FAQs:
+
+1. My payment was deducted twice.
+Similarity: 0.8560
+
+2. How do I request a refund?
+Similarity: 0.3310
+
+3. My package hasn't arrived.
+Similarity: 0.2460
+
+Enter your question: exit
+Goodbye!
+(venv) ➜  ai-practice git:(master) 
+"""
