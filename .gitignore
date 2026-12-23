@@ -8,3 +8,4 @@ env/
 
 # IDE
 .vscode/
+.idea/
