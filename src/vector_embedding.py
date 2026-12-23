@@ -3,20 +3,14 @@ import logging
 
 import numpy as np
 from openai import OpenAI, OpenAIError
-from dotenv import load_dotenv
 
 
 # --------------------------------------------------
 # Configuration
 # --------------------------------------------------
 
-load_dotenv()
-
 EMBEDDING_MODEL = "text-embedding-3-small"
 TOP_K = 3
-
-# if not API_KEY: 
-#     raise ValueError("OPENAPI_API_KEY is not configured.")
 
 client = OpenAI()
 
