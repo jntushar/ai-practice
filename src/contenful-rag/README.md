@@ -1,0 +1,1 @@
+Source: [https://www.contentful.com/blog/retrieval-augmented-generation-tutorial](https://www.contentful.com/blog/retrieval-augmented-generation-tutorial)

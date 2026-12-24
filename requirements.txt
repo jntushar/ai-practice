@@ -1,3 +1,6 @@
 numpy
 openai
+chromadb
 python-dotenv
+fastapi
+uvicorn
