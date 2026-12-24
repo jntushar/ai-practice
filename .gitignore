@@ -9,3 +9,6 @@ env/
 # IDE
 .vscode/
 .idea/
+
+__pycache__/
+chroma_db/
