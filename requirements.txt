@@ -7,3 +7,4 @@ uvicorn
 langchain
 langchain-openai
 langsmith
+deepagents
