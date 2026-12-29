@@ -41,7 +41,7 @@ def ingest_policies() -> None:
     """
     print("\n--- Ingesting policies ---")
 
-    policy_files = glob.glob("data/policies/*.md")
+    policy_files = glob.glob("../data/policies/*.md")
 
     for filepath in policy_files:
         filename = os.path.basename(filepath)
@@ -82,7 +82,7 @@ def ingest_faqs() -> None:
     """
     print("\n--- Ingesting FAQs ---")
 
-    with open("data/faqs.json", "r") as f:
+    with open("../data/faqs.json", "r") as f:
         faqs = json.load(f)
 
     for faq in faqs:
@@ -112,7 +112,7 @@ def ingest_blog_posts() -> None:
     """
     print("\n--- Ingesting blog posts ---")
 
-    blog_files = glob.glob("data/blog-posts/*.md")
+    blog_files = glob.glob("../data/blog-posts/*.md")
 
     for filepath in blog_files:
         filename = os.path.basename(filepath)

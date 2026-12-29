@@ -1,10 +1,22 @@
+# Core Python & Data Processing
 numpy
-openai
-chromadb
 python-dotenv
-fastapi
-uvicorn
+
+# OpenAI & LLM
+openai
+
+# Vector Database
+chromadb
+
+# LangChain
 langchain
 langchain-openai
-langsmith
+langchain-chroma
+langchain-text-splitters
+langchain-community
+
+# AI Agents
 deepagents
+
+# Observability & Tracing
+langsmith
