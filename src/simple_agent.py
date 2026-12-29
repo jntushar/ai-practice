@@ -3,6 +3,8 @@ import json
 
 from openai import OpenAI
 from dotenv import load_dotenv
+from langsmith import traceable
+from langsmith.wrappers import wrap_openai
 
 
 # --------------------------------------------------
@@ -14,7 +16,7 @@ load_dotenv()
 MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 MAX_ITERATIONS = 5
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = wrap_openai(OpenAI(api_key=os.getenv("OPENAI_API_KEY")))
 
 
 # --------------------------------------------------
@@ -86,6 +88,7 @@ tools = [
 # 4. Mock Tool Implementations
 # --------------------------------------------------
 
+@traceable(name="Get Order Status", run_type="tool")
 def get_order_status(order_id: str) -> dict:
 
     mock_orders = {
@@ -109,6 +112,7 @@ def get_order_status(order_id: str) -> dict:
     })
 
 
+@traceable(name="Create Support Ticket", run_type="tool")
 def create_support_ticket(order_id: str) -> dict:
 
     print(f"Created support ticket for {order_id}")
@@ -133,6 +137,7 @@ available_functions = {
 # 6. Agent Execution Loop
 # --------------------------------------------------
 
+@traceable(name="Refund Agent")
 def run_agent(user_input: str):
 
     print(f"\nUser: {user_input}\n")
@@ -205,6 +210,6 @@ def run_agent(user_input: str):
 
 if __name__ == "__main__":
 
-    user_input = "Where is my refund for order ORD101 And what is the status of order ORD102"
+    user_input = "Where is my refund for order ORD101?"
 
     run_agent(user_input)

@@ -4,3 +4,6 @@ chromadb
 python-dotenv
 fastapi
 uvicorn
+langchain
+langchain-openai
+langsmith
