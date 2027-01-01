@@ -19,6 +19,11 @@ load_dotenv()
 RESPONSE_MODEL = init_chat_model(MODEL, temperature=0)
 
 
+# --------------------------------------------------
+# TOOLS
+# --------------------------------------------------
+
+
 def _get_retriever() -> VectorStoreRetriever:
     vector_store = Chroma(
         collection_name=COLLECTION_NAME,
@@ -39,7 +44,7 @@ def retrieve_blog_posts(query: str) -> str:
 
 
 # --------------------------------------------------
-# AGENTIC RAG NODES
+# NODES
 # --------------------------------------------------
 
 
