@@ -16,6 +16,7 @@ from constants import MODEL, COLLECTION_NAME, DB_PATH
 
 load_dotenv()
 
+RESPONSE_MODEL = init_chat_model(MODEL, temperature=0)
 
 
 def _get_retriever() -> VectorStoreRetriever:
@@ -37,14 +38,9 @@ def retrieve_blog_posts(query: str) -> str:
     return "\n\n".join([doc.page_content for doc in retrieved_docs])
 
 
-retriever_tool = retrieve_blog_posts
-
-
 # --------------------------------------------------
-# AGENTIC RAG
+# AGENTIC RAG NODES
 # --------------------------------------------------
-
-response_model = init_chat_model(MODEL, temperature=0)
 
 
 def generate_query_or_respond(state: MessagesState):
@@ -52,9 +48,13 @@ def generate_query_or_respond(state: MessagesState):
     Call the model to genetate a response based on the currnt state. Given
     the question, it will decide to retrieve using the retriever tool, or simply respond to the user.
     """
-    response = response_model.bind_tools([retrieve_blog_posts]).invoke(state["messages"])
+    response = RESPONSE_MODEL.bind_tools([retrieve_blog_posts]).invoke(state["messages"])
     return {"messages": [response]}
 
+
+class AgenticRAGState(MessagesState):
+    original_question: str
+    current_question: str
 
 
 class GradeDocuments(BaseModel):
@@ -66,45 +66,48 @@ class GradeDocuments(BaseModel):
     )
 
 
-grader_model = init_chat_model(MODEL, temperature=0)
-
-
-def grade_documents(state: MessagesState) -> Literal["generate_answer", "rewrite_question"]:
+def grade_documents(state: AgenticRAGState) -> Literal["yes", "no"]:
     """
     Determine whether the retrieved documents are relevant to the question.
     """
-    question = state["messages"][0].content
+    question = state["current_question"]
     context = state["messages"][-1].content
 
     prompt = GRADE_PROMPT.format(context=context, question=question)
-    response = grader_model.with_structured_output(GradeDocuments).invoke(
+    response = RESPONSE_MODEL.with_structured_output(GradeDocuments).invoke(
         [{"role": "user", "content": prompt}]
     )
-    if response.binary_score == "yes":
-        return "generate_answer"
-    return "rewrite_question"
+    return response.binary_score
 
 
 
-
-def rewrite_question(state: MessagesState) -> str:
+def rewrite_question(state: AgenticRAGState) -> dict:
     """
     Rewrite the original user question.
     """
-    question = state["messages"][0].content
+    question = state["current_question"]
     prompt = REWRITE_PROMPT.format(question=question)
-    response = response_model.invoke([{"role": "user", "content": prompt}])
-    return {"messages": [HumanMessage(content=response.content)]}
+    response = RESPONSE_MODEL.invoke(
+        [{"role": "user", "content": prompt}]
+    )
+    rewritten_question = response.content
+    return {
+        "current_question": rewritten_question,
+        "messages": [HumanMessage(content=rewritten_question)]
+    }
 
 
 
-def generate_answer(state: MessagesState) -> str:
+def generate_answer(state: AgenticRAGState) -> dict:
     """
     Generate an answer from question and retrieved context.
     """
-    questoin = state["messages"][0].content
+    question = state["original_question"]
     context = state["messages"][-1].content
-    prompt = GENERATE_PROMPT.format(question=questoin, context=context)
-    response = response_model.invoke([{"role": "user", "content": prompt}])
+    prompt = GENERATE_PROMPT.format(question=question, context=context)
+    response = RESPONSE_MODEL.invoke(
+        [{"role": "user", "content": prompt}]
+    )
     return {"messages": [response]}
     
+

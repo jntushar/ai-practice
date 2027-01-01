@@ -1,12 +1,16 @@
 import requests
 import bs4
 
+from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_chroma import Chroma
 
 from constants import COLLECTION_NAME, DB_PATH, CHUNK_SIZE, CHUNK_OVERLAP, BLOG_URLS
+
+
+load_dotenv()
 
 
 def load_web_page(url: str) -> list[Document]:

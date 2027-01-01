@@ -1,16 +1,19 @@
+from typing import Literal
+
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.graph import MessagesState, END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from query import (
+from agentic_rag import (
     generate_query_or_respond,
     rewrite_question,
     generate_answer,
     grade_documents,
     retrieve_blog_posts,
+    AgenticRAGState
 )
 
 
-# Route based on whether the model requested tool calls.
 def route_on_tool_calls(state: MessagesState) -> str:
     """
     Decide whether the LLM wants to call a tool or respond directly.
@@ -23,11 +26,19 @@ def route_on_tool_calls(state: MessagesState) -> str:
     return END
 
 
-def build_graph() -> StateGraph:
+def route_after_grading(state: MessagesState) -> Literal["generate_answer", "rewrite_question"]:
+    """
+    Decide whether to generate an answer or rewrite the question based on the grading result.
+    """
+    score = grade_documents(state)
+    return "generate_answer" if score == "yes" else "rewrite_question"
+
+
+def build_graph() -> CompiledStateGraph:
     """
     Build the graph for the agentic RAG workflow.
     """
-    workflow = StateGraph(MessagesState)
+    workflow = StateGraph(AgenticRAGState)
 
     # Register nodes
     workflow.add_node(generate_query_or_respond)
@@ -38,23 +49,18 @@ def build_graph() -> StateGraph:
     # Define edges
     workflow.add_edge(START, "generate_query_or_respond")
 
-    # Decide whether to retrieve
     workflow.add_conditional_edges(
         "generate_query_or_respond",
-        # Assess LLM decision (call `retriever_tool` tool or respond to the user)
         route_on_tool_calls,
         {
-            # Translate the condition outputs to nodes in our graph
             "tools": "retrieve",
             END: END,
         },
     )
 
-    # Edges taken after the 'action' node is called.
     workflow.add_conditional_edges(
         "retrieve",
-        # Assess agent decision
-        grade_documents,
+        route_after_grading
     )
 
     workflow.add_edge("generate_answer", END)
@@ -64,7 +70,7 @@ def build_graph() -> StateGraph:
     
 
 
-def run_agentic_rag(graph: StateGraph) -> None:
+def run_agentic_rag(graph: CompiledStateGraph) -> None:
     print("\nAgentic RAG is ready! Type 'exit' to quit.\n")
 
     while True:
@@ -88,7 +94,9 @@ def run_agentic_rag(graph: StateGraph) -> None:
                             "role": "user",
                             "content": question,
                         }
-                    ]
+                    ],
+                    "original_question": question,
+                    "current_question": question,
                 },
                 # Yield the complete current graph state after each graph step.
                 stream_mode="values",
