@@ -14,7 +14,7 @@ from agentic_rag import (
 )
 
 
-def route_on_tool_calls(state: MessagesState) -> str:
+def route_on_tool_calls(state: AgenticRAGState) -> str:
     """
     Decide whether the LLM wants to call a tool or respond directly.
     """
@@ -26,7 +26,7 @@ def route_on_tool_calls(state: MessagesState) -> str:
     return END
 
 
-def route_after_grading(state: MessagesState) -> Literal["generate_answer", "rewrite_question"]:
+def route_after_grading(state: AgenticRAGState) -> Literal["generate_answer", "rewrite_question"]:
     """
     Decide whether to generate an answer or rewrite the question based on the grading result.
     """
