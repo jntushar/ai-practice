@@ -1,52 +1,35 @@
 import requests
 import bs4
+
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_chroma import Chroma
 
-from dotenv import load_dotenv
-
-load_dotenv()
+from constants import COLLECTION_NAME, DB_PATH, CHUNK_SIZE, CHUNK_OVERLAP, BLOG_URLS
 
 
-COLLECTION_NAME = "lilian_weng_blog_posts"
-DB_PATH = "./chroma_db"
-
-urls = [
-    "https://lilianweng.github.io/posts/2024-11-28-reward-hacking/",
-    "https://lilianweng.github.io/posts/2024-07-07-hallucination/",
-    "https://lilianweng.github.io/posts/2024-04-12-diffusion-video/"
-]
-
-
-def load_web_page(url: str, bs_kwargs: dict | None = None) -> list[Document]:
+def load_web_page(url: str) -> list[Document]:
     response = requests.get(url, timeout=20)
     response.raise_for_status()
-    soup = bs4.BeautifulSoup(response.text, "html.parser", **(bs_kwargs or {}))
-    return [Document(page_content=soup.get_text(), metadata={"source": url})]
+
+    soup = bs4.BeautifulSoup(response.text, "html.parser")
+    content = soup.get_text(separator=" ", strip=True)
+
+    return [Document(page_content=content, metadata={"source": url})]
 
 
 def split_documents(documents: list[Document]) -> list[Document]:
     text_splitters = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
-            chunk_size=100,
-            chunk_overlap=50
+            chunk_size=CHUNK_SIZE,
+            chunk_overlap=CHUNK_OVERLAP,
         )
-    doc_splits = text_splitters.split_documents(documents)
-    return doc_splits
-
-
-def load_and_chunk_data() -> list[Document]:
-    
-    docs = [load_web_page(url) for url in urls]
-    documents = [item for sublist in docs for item in sublist]
-    return split_documents(documents)
+    return text_splitters.split_documents(documents)
 
 
 def ingest():
-    docs = [load_web_page(url) for url in urls]
+    docs = [load_web_page(url) for url in BLOG_URLS]
     documents = [item for sublist in docs for item in sublist]
-
     chunks = split_documents(documents)
     
     vector_store = Chroma(
