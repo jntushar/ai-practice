@@ -20,3 +20,6 @@ deepagents
 
 # Observability & Tracing
 langsmith
+langgraph
+beautifulsoup4
+requests
