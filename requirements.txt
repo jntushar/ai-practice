@@ -1,25 +1,14 @@
-# Core Python & Data Processing
 numpy
 python-dotenv
-
-# OpenAI & LLM
 openai
-
-# Vector Database
 chromadb
-
-# LangChain
+langsmith
+langgraph
 langchain
 langchain-openai
 langchain-chroma
 langchain-text-splitters
 langchain-community
-
-# AI Agents
 deepagents
-
-# Observability & Tracing
-langsmith
-langgraph
 beautifulsoup4
 requests
